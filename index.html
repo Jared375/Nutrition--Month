@@ -1,0 +1,1179 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nutrition Month Human Body Simulator</title>
+
+<style>
+:root{
+  --green:#22c55e;--dark:#14532d;--soft:#dcfce7;--red:#ef4444;
+  --orange:#fb923c;--yellow:#facc15;--text:#172117;--muted:#64736a;
+  --card:rgba(255,255,255,.94);--shadow:0 18px 45px rgba(20,83,45,.18);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;font-family:"Segoe UI",Arial,sans-serif;color:var(--text);
+  background:radial-gradient(circle at top left,rgba(34,197,94,.25),transparent 33%),
+  radial-gradient(circle at top right,rgba(251,146,60,.23),transparent 35%),
+  linear-gradient(135deg,#f7fff3,#fff7ed);overflow-x:hidden;
+}
+button,input,select{font-family:inherit}button{border:0;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+.hidden{display:none!important}
+.overlay{position:fixed;inset:0;z-index:999;display:grid;place-items:center;padding:18px;background:rgba(10,25,15,.6);backdrop-filter:blur(7px)}
+.modal{width:min(1050px,100%);max-height:94vh;overflow:auto;background:white;border-radius:30px;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.34)}
+h1{margin:0 0 8px;color:var(--dark);font-size:clamp(1.8rem,4vw,3rem)}
+p{line-height:1.5;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+label{display:grid;gap:6px;font-weight:850;color:#253529}
+input,select{padding:13px 14px;border-radius:16px;border:1px solid rgba(20,83,45,.18);outline:0;background:#fbfffb;font-size:1rem}
+input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 4px rgba(34,197,94,.13)}
+.note{font-size:.9rem;color:#7c3f00;background:#fff7ed;border-radius:16px;padding:12px;line-height:1.45;margin-top:12px}
+.privacy{color:var(--muted);background:#f8faf8;margin-top:0}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{padding:12px 16px;border-radius:16px;font-weight:950;transition:.18s}
+.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 10px 18px rgba(20,83,45,.14)}
+.primary{background:var(--green);color:white}.secondary{background:#e9f8ed;color:var(--dark)}
+.danger{background:#ffe5e5;color:#991b1b}.gold{background:linear-gradient(135deg,var(--yellow),var(--orange));color:#3f2500}
+
+header{padding:20px;background:linear-gradient(135deg,#166534,#22c55e);color:white;box-shadow:0 14px 40px rgba(20,83,45,.24)}
+.header-inner{max-width:1520px;margin:auto;display:flex;justify-content:space-between;gap:18px;align-items:center}
+header h1{color:white;font-size:clamp(1.5rem,3vw,2.65rem)}
+header p{color:white;opacity:.93;max-width:850px;margin:7px 0 0}
+.credit{display:inline-block;margin-top:8px;padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);font-weight:900}
+.profile{min-width:400px;padding:14px;border-radius:22px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(8px)}
+.profile small{opacity:.9}.profile strong{display:block;font-size:1.05rem;margin:3px 0}
+.profile-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
+.profile-actions button{padding:9px;border-radius:13px;background:rgba(255,255,255,.22);color:white;font-weight:900}
+
+.layout{max-width:1520px;margin:auto;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) 405px;gap:18px;align-items:start}
+.panel{background:var(--card);border:1px solid rgba(20,83,45,.12);border-radius:24px;padding:16px;box-shadow:var(--shadow);margin-bottom:18px}
+.panel h2{margin:0 0 12px;color:var(--dark);font-size:1.13rem}
+.story{padding:15px;background:linear-gradient(135deg,#f0fff4,#fff7ed);border:1px solid rgba(20,83,45,.14);border-radius:22px;margin-bottom:14px}
+.story h2{margin:0 0 6px;color:var(--dark);font-size:1.25rem}.story p{margin:0;color:#34463a}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{padding:8px 10px;border-radius:999px;background:white;border:1px solid rgba(20,83,45,.14);color:var(--dark);font-weight:850;font-size:.82rem}
+.levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.levelbtn{padding:12px 8px;border-radius:18px;background:white;border:2px solid rgba(20,83,45,.12);font-weight:950;color:var(--dark);box-shadow:0 8px 18px rgba(20,83,45,.08)}
+.levelbtn.selected{background:var(--green);color:white;border-color:var(--green)}
+.levelbtn.locked{background:#f1f5f1;color:#8b9a90}.levelbtn.done::after{content:" ✓";color:#16a34a}.levelbtn.selected.done::after{color:white}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-bottom:14px}
+.goal{padding:11px;border-radius:17px;background:white;border:1px solid rgba(20,83,45,.12)}
+.goal small{display:block;color:var(--muted);margin-bottom:4px;font-size:.75rem}.goal strong{color:var(--dark)}
+.goal.good{background:#ecfdf3;border-color:rgba(34,197,94,.25)}.goal.bad{background:#fff1f2;border-color:rgba(239,68,68,.22)}
+
+.arena{position:relative;height:660px;overflow:hidden;border-radius:30px;background:radial-gradient(circle at 19% 12%,rgba(250,204,21,.38),transparent 15%),linear-gradient(#dff7ff 0 57%,#c2eba9 57% 72%,#7ac46a 72% 100%);border:1px solid rgba(20,83,45,.16);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);touch-action:none}
+.arena::before{content:"Nutrition Month Community Garden";position:absolute;right:20px;top:18px;z-index:2;padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.72);color:var(--dark);font-weight:950}
+.arena-note{position:absolute;left:18px;top:18px;z-index:3;max-width:450px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.84);color:#285235;font-weight:800;line-height:1.35;border:1px solid rgba(20,83,45,.12)}
+.red{color:var(--red)}.pc-mode #mobileHint{display:none}.mobile-mode #pcHint{display:none}
+.toast-stack{position:absolute;top:100px;left:18px;z-index:80;display:grid;gap:8px;pointer-events:none}
+.toast{width:min(410px,77vw);padding:10px 12px;border-radius:16px;color:white;font-weight:900;box-shadow:0 10px 22px rgba(0,0,0,.18);animation:toastOut 2.15s forwards}
+.toast.good{background:linear-gradient(135deg,#16a34a,#22c55e)}.toast.bad{background:linear-gradient(135deg,#b91c1c,#ef4444)}.toast.warn{background:linear-gradient(135deg,#b45309,#f59e0b)}
+@keyframes toastOut{0%{opacity:0;transform:translateY(-8px)}12%{opacity:1;transform:translateY(0)}80%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+
+.food{position:absolute;left:0;top:0;width:78px;min-height:72px;display:grid;place-items:center;text-align:center;padding:6px;border-radius:22px;background:white;border:3px solid var(--green);box-shadow:0 12px 24px rgba(0,0,0,.17);z-index:30;user-select:none;will-change:transform}
+.food .emoji{font-size:2.12rem;line-height:1}.food small{display:block;margin-top:3px;font-size:.61rem;font-weight:950;color:#24432c;line-height:1.05}
+.food.junk{width:86px;min-height:76px;border-color:var(--red);background:#fff0f0}.food.junk small{color:#7f1d1d}
+.food.veg{width:62px;min-height:60px;border-color:#15803d;box-shadow:0 0 0 4px rgba(34,197,94,.15),0 12px 24px rgba(0,0,0,.16)}
+.food.veg .emoji{font-size:1.85rem}.food.veg small{font-size:.55rem}
+
+/* SUPER REALISTIC HUMAN */
+.human{--shirt:#22c55e;--shoes:#2563eb;--skin:#f0c49f;--thinScale:1;position:absolute;left:50%;bottom:22px;width:150px;height:315px;transform:translateX(-50%) scaleX(var(--thinScale));z-index:20;transition:filter .25s,transform .25s}
+.shadow{position:absolute;width:160px;height:28px;left:50%;bottom:-4px;transform:translateX(-50%);border-radius:50%;background:rgba(0,0,0,.18);filter:blur(2px);z-index:1}
+.accessory{pointer-events:none;user-select:none}
+.acc-aura{position:absolute;inset:-42px;display:grid;place-items:center;font-size:7.2rem;opacity:.23;z-index:0;animation:auraFloat 2.5s infinite alternate ease-in-out}
+@keyframes auraFloat{from{transform:scale(.95) rotate(-4deg)}to{transform:scale(1.05) rotate(4deg)}}
+.acc-hat{position:absolute;top:-31px;left:50%;transform:translateX(-50%);font-size:2.75rem;z-index:20;filter:drop-shadow(0 4px 4px rgba(0,0,0,.2))}
+.head{position:absolute;left:50%;top:0;width:88px;height:96px;transform:translateX(-50%);border-radius:48% 48% 45% 45%;background:var(--skin);border:4px solid rgba(120,80,50,.16);z-index:12}
+.ear{position:absolute;top:34px;width:17px;height:25px;border-radius:50%;background:var(--skin);border:2px solid rgba(120,80,50,.15);z-index:10}
+.ear::after{content:"";position:absolute;left:4px;top:6px;width:6px;height:11px;border-radius:50%;border:2px solid rgba(150,90,60,.25)}
+.ear.left{left:23px}.ear.right{right:23px}
+.hair{position:absolute;left:50%;top:-5px;width:84px;height:36px;transform:translateX(-50%);border-radius:40px 40px 15px 15px;background:#3b2415;z-index:15}
+.hair::after{content:"";position:absolute;right:10px;bottom:-9px;width:22px;height:22px;border-radius:0 0 18px 18px;background:#3b2415}
+.brow{position:absolute;top:34px;width:17px;height:4px;border-radius:999px;background:#3b2415;z-index:16}
+.brow.left{left:22px;transform:rotate(-8deg)}.brow.right{right:22px;transform:rotate(8deg)}
+.eye{position:absolute;top:43px;width:10px;height:14px;border-radius:50%;background:#1f2937;z-index:16}
+.eye::after{content:"";position:absolute;top:2px;left:2px;width:3px;height:3px;border-radius:50%;background:white}
+.eye.left{left:26px}.eye.right{right:26px}
+.nose{position:absolute;top:52px;left:50%;width:10px;height:18px;transform:translateX(-50%);border-radius:999px;background:rgba(160,92,54,.2);z-index:16}
+.nose::after{content:"";position:absolute;left:50%;bottom:1px;width:14px;height:6px;transform:translateX(-50%);border-radius:999px;background:rgba(130,70,45,.16)}
+.cheek{position:absolute;top:62px;width:13px;height:8px;border-radius:50%;background:rgba(239,120,120,.28);z-index:16}
+.cheek.left{left:17px}.cheek.right{right:17px}
+.mouth{position:absolute;left:50%;top:76px;width:30px;height:13px;transform:translateX(-50%);border-bottom:4px solid #8b2f2f;border-radius:0 0 30px 30px;z-index:16}
+.human.stressed .mouth{top:79px;border-bottom:0;border-top:4px solid #8b2f2f;border-radius:30px 30px 0 0}
+.human.critical .mouth{width:18px;height:18px;border:3px solid #8b2f2f;border-radius:50%;top:72px}
+.human.dead .eye{width:15px;height:3px;border-radius:0;transform:rotate(25deg)}.human.dead .eye.right{transform:rotate(-25deg)}
+.human.dead .mouth{width:28px;height:3px;border:0;background:#555;top:78px}
+.acc-glasses{position:absolute;top:43px;left:50%;transform:translateX(-50%);z-index:19;font-size:1rem;font-weight:950;color:#111827;text-shadow:0 1px 0 white;white-space:nowrap}
+.neck{position:absolute;left:50%;top:88px;width:30px;height:31px;transform:translateX(-50%);background:var(--skin);border-radius:10px;z-index:6}
+.shoulder{position:absolute;top:111px;width:112px;height:37px;left:50%;transform:translateX(-50%);border-radius:30px 30px 12px 12px;background:var(--shirt);z-index:5}
+.torso{position:absolute;left:50%;top:118px;width:102px;height:124px;transform:translateX(-50%);border-radius:30px 30px 22px 22px;background:var(--shirt);border:4px solid rgba(0,0,0,.08);z-index:8;transition:background .2s}
+.shirt-text{position:absolute;left:50%;top:48px;transform:translateX(-50%);color:white;font-weight:950;font-size:.78rem;opacity:.93}
+.lungs{position:absolute;top:18px;left:50%;width:44px;height:29px;transform:translateX(-50%);opacity:.35}
+.lungs::before,.lungs::after{content:"";position:absolute;top:0;width:20px;height:29px;border-radius:50% 50% 45% 45%;background:#bfdbfe}
+.lungs::before{left:0}.lungs::after{right:0}
+.heart{position:absolute;left:26px;top:28px;color:#dc2626;font-size:1.28rem;animation:heartbeat .75s infinite;text-shadow:0 2px 4px rgba(0,0,0,.14);z-index:5}
+.stomach{position:absolute;right:24px;top:74px;width:29px;height:29px;border-radius:50% 50% 45% 45%;background:#fde68a;border:3px solid rgba(120,70,0,.16)}
+.ribs{position:absolute;left:50%;top:56px;width:58px;height:39px;transform:translateX(-50%);opacity:0;border-radius:12px;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.7) 0,rgba(255,255,255,.7) 2px,transparent 2px,transparent 8px);transition:opacity .25s;pointer-events:none}
+.human.thin .ribs{opacity:.45}
+@keyframes heartbeat{0%,100%{transform:scale(1)}45%{transform:scale(1.28)}}
+.arm{position:absolute;top:127px;width:24px;height:112px;background:var(--skin);border-radius:18px;z-index:5}
+.arm-left{left:10px;transform:rotate(11deg)}.arm-right{right:10px;transform:rotate(-11deg)}
+.elbow{position:absolute;top:51px;left:50%;width:19px;height:19px;transform:translateX(-50%);border-radius:50%;background:rgba(210,150,110,.45)}
+.hand{position:absolute;bottom:-8px;left:50%;width:24px;height:24px;transform:translateX(-50%);border-radius:50%;background:var(--skin)}
+.hand::before{content:"";position:absolute;left:5px;top:17px;width:14px;height:7px;border-radius:0 0 999px 999px;background:repeating-linear-gradient(to right,rgba(120,70,50,.25) 0 2px,transparent 2px 4px)}
+.leg{position:absolute;top:236px;width:31px;height:66px;background:#1d4ed8;border-radius:14px;z-index:5}
+.leg-left{left:39px}.leg-right{right:39px}
+.knee{position:absolute;top:30px;left:50%;width:20px;height:12px;transform:translateX(-50%);border-radius:999px;background:rgba(0,0,0,.12)}
+.shoe{position:absolute;top:300px;width:43px;height:16px;background:var(--shoes);border-radius:999px;z-index:7}
+.shoe-left{left:30px}.shoe-right{right:30px}
+.acc-backpack{position:absolute;left:-2px;top:134px;font-size:2.2rem;z-index:4;transform:rotate(-14deg);filter:drop-shadow(0 4px 4px rgba(0,0,0,.18))}
+.human.stressed{filter:saturate(.9)}.human.stressed .torso,.human.stressed .shoulder{background:#f59e0b}
+.human.critical{filter:grayscale(.35) saturate(.8);animation:weakSway .8s infinite alternate}.human.critical .torso,.human.critical .shoulder{background:#b91c1c}
+.human.dead{filter:grayscale(1);transform:translateX(-50%) scaleX(var(--thinScale)) rotate(70deg);transform-origin:50% 90%;animation:none}.human.dead .heart{animation:none;color:#444}
+@keyframes weakSway{from{transform:translateX(-50%) scaleX(var(--thinScale)) rotate(-2deg)}to{transform:translateX(-50%) scaleX(var(--thinScale)) rotate(2deg)}}
+
+.controls{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.mobile-pad{display:flex;gap:8px}.pc-mode .mobile-pad{display:none}
+.mobile-pad button{width:78px;height:58px;border-radius:18px;background:#e7f8e9;color:var(--dark);font-size:1.6rem;font-weight:950}
+.game-buttons{display:flex;gap:8px;flex-wrap:wrap}
+.meter{padding:12px;background:white;border:1px solid rgba(20,83,45,.11);border-radius:18px;margin-bottom:10px}
+.meter-top{display:flex;justify-content:space-between;gap:10px;font-weight:950}.meter-top strong{color:var(--dark)}
+.meter small{display:block;color:var(--muted);margin-top:6px;line-height:1.3}
+.bar{height:11px;border-radius:999px;background:#e8eee8;overflow:hidden;margin-top:9px}.fill{display:block;height:100%;border-radius:inherit;transition:width .18s}
+.fill.good{background:linear-gradient(90deg,#16a34a,#86efac)}.fill.warn{background:linear-gradient(90deg,#f59e0b,#fde047)}.fill.bad{background:linear-gradient(90deg,#b91c1c,#ef4444)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.fact{padding:11px;border-radius:16px;background:white;border:1px solid rgba(20,83,45,.1)}
+.fact small{display:block;color:var(--muted);margin-bottom:3px}.fact strong{color:var(--dark);font-size:1.05rem}
+.list{margin:0;padding-left:19px;color:#33443a;line-height:1.45}.list li{margin-bottom:8px}
+.log{display:grid;gap:8px}.log-item{padding:10px;border-radius:15px;background:white;border-left:6px solid var(--green);box-shadow:0 6px 14px rgba(20,83,45,.06)}
+.log-item.bad{border-left-color:var(--red)}.log-item strong{display:block;font-size:.92rem}.log-item small{color:var(--muted)}
+
+.shop-head{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:12px;border-bottom:1px solid #e7eee7;padding-bottom:12px}
+.wallet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:13px 0}.wallet-card{padding:12px;border-radius:16px;background:#fbfffb;border:1px solid rgba(20,83,45,.12)}
+.wallet-card small{display:block;color:var(--muted);margin-bottom:3px}.wallet-card strong{color:var(--dark);font-size:1.25rem}
+.clear-row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.clear-row button{padding:9px 11px;border-radius:999px;background:#f1f5f1;color:#405047;font-weight:850}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px;margin-top:14px}
+.shop-item{position:relative;padding:14px;border-radius:20px;background:white;border:1px solid rgba(20,83,45,.12);box-shadow:0 10px 26px rgba(20,83,45,.08);overflow:hidden}
+.shop-item::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,var(--green),var(--orange))}
+.shop-icon{width:56px;height:56px;border-radius:18px;background:var(--soft);display:grid;place-items:center;font-size:2rem;margin-top:4px}
+.shop-item h3{margin:10px 0 4px;font-size:1rem}.shop-item p{color:var(--muted);font-size:.82rem;line-height:1.35;margin:0 0 10px}
+.shop-bottom{display:flex;justify-content:space-between;gap:10px;align-items:center}.price{font-weight:950;color:#9a5b00}
+.shop-bottom button{padding:9px 11px;border-radius:13px;background:var(--green);color:white;font-weight:950}.shop-bottom button.equipped{background:#e9f8ed;color:var(--dark)}
+
+.result-head{display:flex;gap:16px;align-items:center;border-bottom:1px solid #e7eee7;padding-bottom:15px;margin-bottom:15px}
+.result-emoji{width:78px;height:78px;border-radius:24px;display:grid;place-items:center;font-size:2.6rem;background:var(--soft)}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:16px 0}
+.summary-card{background:#fbfffb;border:1px solid rgba(20,83,45,.12);border-radius:18px;padding:12px}.summary-card small{display:block;color:var(--muted);margin-bottom:4px}.summary-card strong{color:var(--dark);font-size:1.15rem}
+.obj-list{display:grid;gap:8px;margin:14px 0}.obj-row{padding:10px;border-radius:15px;background:#f8faf8;border-left:6px solid var(--red);display:flex;justify-content:space-between;gap:10px;font-weight:850}.obj-row.good{border-left-color:var(--green)}
+table{width:100%;border-collapse:collapse;margin-top:14px}th,td{padding:11px;border-bottom:1px solid #e7eee7;text-align:left;font-size:.92rem}th{background:#e9f8ed;color:var(--dark)}
+.how-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}.how-card{padding:14px;border-radius:18px;background:#fbfffb;border:1px solid rgba(20,83,45,.12)}.how-card h3{margin:0 0 6px;color:var(--dark)}.how-card p{margin:0;font-size:.92rem}
+footer{max-width:1520px;margin:auto;padding:0 18px 22px;color:var(--muted);text-align:center;font-weight:800}
+@media(max-width:1100px){.header-inner{flex-direction:column;align-items:stretch}.profile{min-width:0}.layout{grid-template-columns:1fr}}
+@media(max-width:680px){.grid2,.facts,.wallet{grid-template-columns:1fr}.levels{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-actions{grid-template-columns:repeat(2,1fr)}.arena{height:590px}.arena::before{display:none}.arena-note{width:calc(100% - 36px);max-width:none;font-size:.86rem}.food{width:68px;min-height:64px}.food .emoji{font-size:1.85rem}}
+</style>
+</head>
+
+<body class="pc-mode">
+<div id="registerScreen" class="overlay">
+  <div class="modal">
+    <h1>🥦 Nutrition Month :DULA NI JARED</h1>
+    <p>Register your player, choose PC or Mobile, follow the story, complete objectives, survive 5 levels, earn points, buy accessories, and become a Nutrition Month Champion.</p>
+    <p><strong>Created by Jared Pacatan</strong></p>
+
+    <div class="grid2">
+      <label>Player Name<input id="regName" maxlength="18" placeholder="Example: Alex"></label>
+      <label>Age<input id="regAge" type="number" min="7" max="99" value="13"></label>
+      <label>Grade / Section<input id="regSection" maxlength="24" placeholder="Example: Grade 7 - Mango"></label>
+      <label>Difficulty
+        <select id="regDifficulty">
+          <option value="easy">Easy - More healthy foods</option>
+          <option value="normal" selected>Normal - Balanced</option>
+          <option value="hard">Hard - More junk foods</option>
+        </select>
+      </label>
+      <label>Device Mode
+        <select id="regMode">
+          <option value="pc" selected>PC / Laptop</option>
+          <option value="mobile">Mobile / Tablet</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="note privacy">Your profile and leaderboard are saved only in this browser using localStorage. This game is educational and not medical advice.</div>
+
+    <div class="btnrow">
+      <button id="registerBtn" class="btn primary">Register & Start</button>
+      <button id="loadBtn" class="btn secondary">Load Saved Player</button>
+      <button id="startHelpBtn" class="btn gold">How to Play</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>🥗 Nutrition Month: Human Body Simulator</h1>
+      <p>Eat vegetables, water, fiber, and protein. Avoid junk foods. Unhealthy foods slowly damage the heart, gut, hydration, blood sugar, sodium pressure, fat load, and body mass.</p>
+      <span class="credit">Created by Jared Pacatan</span>
+    </div>
+
+    <div class="profile">
+      <small>Registered Player</small>
+      <strong id="profileName">Guest</strong>
+      <small id="profileInfo">No profile loaded</small><br>
+      <small id="walletInfo">0 Points • 0 Coins</small><br>
+      <small id="levelInfo">Highest Level: 1</small>
+
+      <div class="profile-actions">
+        <button id="helpBtn">❔ How</button>
+        <button id="shopBtn">🧑‍🌾 Shop</button>
+        <button id="leaderBtn">🏆 Board</button>
+        <button id="musicBtn">🎵 Off</button>
+        <button id="modeBtn">💻 PC</button>
+        <button id="changeBtn">Change</button>
+        <button id="resetBtn">Reset</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="panel">
+    <div id="storyPanel" class="story"></div>
+    <div id="levels" class="levels"></div>
+    <div id="goals" class="goals"></div>
+
+    <div id="arena" class="arena">
+      <div class="arena-note">
+        <span id="pcHint">PC: Use <b>A/D</b>, arrow keys, or mouse movement.</span>
+        <span id="mobileHint">Mobile: Drag your finger or use the left/right buttons.</span>
+        Vegetables are smaller and move side-to-side, so they are harder to catch. Eat <b>healthy green foods</b>. Avoid <span class="red">red junk foods</span>.
+      </div>
+
+      <div id="toastStack" class="toast-stack"></div>
+
+      <div id="avatar" class="human">
+        <div id="accAura" class="accessory acc-aura"></div>
+        <div class="shadow"></div>
+        <div id="accHat" class="accessory acc-hat"></div>
+        <div class="hair"></div>
+        <div class="ear left"></div>
+        <div class="ear right"></div>
+
+        <div class="head">
+          <div class="brow left"></div>
+          <div class="brow right"></div>
+          <div class="eye left"></div>
+          <div class="eye right"></div>
+          <div class="nose"></div>
+          <div class="cheek left"></div>
+          <div class="cheek right"></div>
+          <div class="mouth"></div>
+          <div id="accGlasses" class="accessory acc-glasses"></div>
+        </div>
+
+        <div class="neck"></div>
+        <div class="shoulder"></div>
+        <div id="accBackpack" class="accessory acc-backpack"></div>
+
+        <div class="arm arm-left"><div class="elbow"></div><div class="hand"></div></div>
+        <div class="arm arm-right"><div class="elbow"></div><div class="hand"></div></div>
+
+        <div class="torso">
+          <div class="lungs"></div>
+          <div id="heartIcon" class="heart">♥</div>
+          <div class="stomach"></div>
+          <div class="ribs"></div>
+          <div class="shirt-text">NM</div>
+        </div>
+
+        <div class="leg leg-left"><div class="knee"></div></div>
+        <div class="leg leg-right"><div class="knee"></div></div>
+        <div class="shoe shoe-left"></div>
+        <div class="shoe shoe-right"></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="mobile-pad">
+        <button id="leftBtn">◀</button>
+        <button id="rightBtn">▶</button>
+      </div>
+
+      <div class="game-buttons">
+        <button id="startBtn" class="btn primary">Start Selected Level</button>
+        <button id="pauseBtn" class="btn secondary">Pause</button>
+        <button id="restartBtn" class="btn danger">Restart</button>
+      </div>
+    </div>
+  </section>
+
+  <aside>
+    <section class="panel"><h2>🫀 Realistic Body Systems</h2><div id="bodyMeters"></div></section>
+    <section class="panel"><h2>⚠️ Metabolic Stress</h2><div id="riskMeters"></div></section>
+    <section class="panel"><h2>📊 Nutrition Intake</h2><div id="nutritionFacts" class="facts"></div></section>
+    <section class="panel"><h2>👩‍⚕️ Nutrition Coach</h2><ul id="coachTips" class="list"></ul></section>
+    <section class="panel"><h2>🍽️ Recent Foods</h2><div id="foodLog" class="log"></div></section>
+  </aside>
+</main>
+
+<footer>Created by Jared Pacatan • Nutrition Month Educational Simulator</footer>
+
+<div id="howModal" class="overlay hidden">
+  <div class="modal">
+    <div class="shop-head">
+      <div>
+        <h1>❔ How to Play</h1>
+        <p>Learn the controls, objectives, and game systems.</p>
+      </div>
+      <button id="closeHowBtn" class="btn danger">Close</button>
+    </div>
+
+    <div class="how-grid">
+      <div class="how-card"><h3>🎮 Controls</h3><p><b>PC:</b> A/D, arrow keys, or mouse movement.<br><b>Mobile:</b> Drag your finger or use the left/right buttons.</p></div>
+      <div class="how-card"><h3>🥦 Catch Vegetables</h3><p>Vegetables are smaller, faster, and move side-to-side, making them harder and more exciting to catch.</p></div>
+      <div class="how-card"><h3>🍔 Avoid Junk Food</h3><p>Junk foods damage health and make the human thinner. Too much junk can cause body system failure.</p></div>
+      <div class="how-card"><h3>🧍 Body Mass</h3><p>When body mass drops, the human becomes thin, ribs appear, energy falls, and health slowly dies.</p></div>
+      <div class="how-card"><h3>📖 Objectives</h3><p>Each level has story goals: survive, eat vegetables, drink water, limit junk, keep body mass, and reach score target.</p></div>
+      <div class="how-card"><h3>🧑‍🌾 Shop</h3><p>Earn points and coins. Exchange 100 points for 25 coins and buy clothes/accessories.</p></div>
+      <div class="how-card"><h3>🏆 Leaderboard</h3><p>Your best runs are saved locally in your browser.</p></div>
+      <div class="how-card"><h3>🎵 Music</h3><p>Press the music button to turn background music on or off.</p></div>
+    </div>
+
+    <div class="note">Educational note: This simulator simplifies nutrition science. It is not medical advice.</div>
+  </div>
+</div>
+
+<div id="shopModal" class="overlay hidden">
+  <div class="modal">
+    <div class="shop-head">
+      <div>
+        <h1>🧑‍🌾 Nutrition Merchant Shop</h1>
+        <p>Exchange Nutrition Points for coins, then buy accessories.</p>
+      </div>
+      <button id="closeShopBtn" class="btn danger">Close</button>
+    </div>
+
+    <div id="shopWallet" class="wallet"></div>
+    <div class="btnrow"><button id="exchangeBtn" class="btn gold">Exchange 100 Points → 25 Coins</button></div>
+
+    <div id="clearRow" class="clear-row">
+      <button data-clear="hat">Remove Hat</button>
+      <button data-clear="glasses">Remove Glasses</button>
+      <button data-clear="aura">Remove Aura</button>
+      <button data-clear="backpack">Remove Backpack</button>
+    </div>
+
+    <div id="shopGrid" class="shop-grid"></div>
+  </div>
+</div>
+
+<div id="leaderModal" class="overlay hidden">
+  <div class="modal">
+    <div class="shop-head">
+      <div>
+        <h1>🏆 Local Leaderboard</h1>
+        <p>Top scores saved on this browser.</p>
+      </div>
+      <button id="closeLeaderBtn" class="btn danger">Close</button>
+    </div>
+
+    <div id="leaderContent"></div>
+    <div class="btnrow"><button id="clearLeaderBtn" class="btn danger">Clear Leaderboard</button></div>
+  </div>
+</div>
+
+<div id="resultModal" class="overlay hidden">
+  <div class="modal"><div id="resultContent"></div></div>
+</div>
+
+<script>
+const PROFILE_KEY="nutritionMonthJaredProfileSuperRealisticV2";
+const LEADER_KEY="nutritionMonthJaredLeaderboardSuperRealisticV2";
+
+const LEVELS=[
+{id:1,title:"Opening Day: Community Garden",story:"Nutrition Month begins at your school garden. Help the student eat vegetables and drink water while avoiding too much junk food.",success:"You survived opening day and taught the class that colorful vegetables and hydration matter.",fail:"Opening day was difficult. The body needed more vegetables, water, and healthier choices.",duration:55,targetVeg:5,targetWater:2,maxJunk:5,minHealth:25,minMass:72,targetScore:150,speed:105,spawnEvery:.95,healthyChance:.68,rewardPoints:120,rewardCoins:25},
+{id:2,title:"Balanced Plate Lunch Rush",story:"The cafeteria is crowded. Build a balanced lunch day by catching vegetables, water, whole grains, and protein.",success:"You completed the lunch rush and showed how balance keeps energy stable.",fail:"The lunch rush overwhelmed the body. Balance, hydration, and fiber need improvement.",duration:65,targetVeg:7,targetWater:3,maxJunk:4,minHealth:30,minMass:74,targetScore:245,speed:120,spawnEvery:.84,healthyChance:.64,rewardPoints:180,rewardCoins:35},
+{id:3,title:"Heart-Smart Challenge",story:"A health booth asks you to protect the heart. Avoid high-sodium foods and choose fiber-rich foods.",success:"Your heart-smart choices lowered stress and kept the body strong.",fail:"The heart was stressed. Too much sodium, fat load, or junk food made this level harder.",duration:75,targetVeg:9,targetWater:4,maxJunk:4,minHealth:35,minMass:76,targetScore:350,speed:138,spawnEvery:.76,healthyChance:.61,rewardPoints:240,rewardCoins:45},
+{id:4,title:"Body System Defender",story:"The body is under pressure from fast-food temptation. Defend the gut, heart, immunity, hydration, and body mass.",success:"You defended the body systems and proved that repeated healthy choices build resilience.",fail:"The body systems became stressed. Try focusing on water, vegetables, beans, oats, fish, and yogurt.",duration:85,targetVeg:11,targetWater:5,maxJunk:3,minHealth:40,minMass:78,targetScore:470,speed:155,spawnEvery:.69,healthyChance:.58,rewardPoints:320,rewardCoins:60},
+{id:5,title:"Nutrition Month Festival Champion",story:"Final mission! The school is watching. Complete every objective and become a Nutrition Month Champion.",success:"You completed all five missions and became the Nutrition Month Champion!",fail:"The festival challenge was tough. Review the coach tips and try again to become champion.",duration:95,targetVeg:13,targetWater:6,maxJunk:3,minHealth:45,minMass:80,targetScore:590,speed:175,spawnEvery:.62,healthyChance:.55,rewardPoints:500,rewardCoins:100}
+];
+
+const DIFF={
+easy:{bonus:.08,damage:.82,speed:.9,spawn:1.08},
+normal:{bonus:0,damage:1,speed:1,spawn:1},
+hard:{bonus:-.08,damage:1.25,speed:1.12,spawn:.9}
+};
+
+const DEFAULT_EQUIPPED={hat:"none",glasses:"none",shirt:"shirt-green",shoes:"shoes-blue",aura:"none",backpack:"none"};
+
+const BASE_ITEMS=[
+{id:"shirt-green",type:"shirt",name:"Nutrition Green Shirt",icon:"🟩",color:"#22c55e",cost:0},
+{id:"shoes-blue",type:"shoes",name:"Blue Starter Shoes",icon:"👟",color:"#2563eb",cost:0}
+];
+
+const SHOP_ITEMS=[
+{id:"hat-cap",type:"hat",name:"Green Cap",icon:"🧢",cost:35,desc:"Simple cap for your Nutrition Month player."},
+{id:"hat-chef",type:"hat",name:"Chef Hat",icon:"👨‍🍳",cost:70,desc:"For players who plan balanced meals."},
+{id:"hat-leaf",type:"hat",name:"Leaf Crown",icon:"🌿",cost:110,desc:"A garden crown for vegetable champions."},
+{id:"hat-crown",type:"hat",name:"Champion Crown",icon:"👑",cost:190,desc:"A royal crown for Level 5 challengers."},
+{id:"glasses-round",type:"glasses",name:"Round Glasses",icon:"○-○",cost:45,desc:"A smart nutrition scientist look."},
+{id:"glasses-shades",type:"glasses",name:"Cool Shades",icon:"⌐■-■",cost:85,desc:"Style while avoiding junk food."},
+{id:"shirt-orange",type:"shirt",name:"Carrot Orange Shirt",icon:"🟧",color:"#f97316",cost:60,desc:"Bright orange vegetable energy."},
+{id:"shirt-blue",type:"shirt",name:"Hydration Blue Shirt",icon:"🟦",color:"#0ea5e9",cost:75,desc:"Inspired by water."},
+{id:"shirt-purple",type:"shirt",name:"Berry Purple Shirt",icon:"🟪",color:"#9333ea",cost:100,desc:"Colorful like berries."},
+{id:"shoes-red",type:"shoes",name:"Red Runner Shoes",icon:"👟",color:"#ef4444",cost:60,desc:"Fast shoes for food catching."},
+{id:"backpack-school",type:"backpack",name:"School Backpack",icon:"🎒",cost:95,desc:"Carry your Nutrition Month lessons."},
+{id:"aura-star",type:"aura",name:"Champion Star Aura",icon:"🌟",cost:250,desc:"Special aura for champions."}
+];
+
+const ITEMS=[...BASE_ITEMS,...SHOP_ITEMS];
+const ITEM_MAP=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+
+const FOODS=[
+{name:"Broccoli",emoji:"🥦",healthy:true,k:"veg",veg:1,water:0,kcal:55,fiber:5,sugar:0,sodium:50,score:20,mass:.3,note:"Fiber and vitamin C helped gut and immunity.",eff:{health:6,energy:3,hydration:2,heart:2,gut:8,immunity:7,hunger:-10,bloodSugar:3,sodiumRisk:1,fatLoad:-1,inflammation:-4}},
+{name:"Carrots",emoji:"🥕",healthy:true,k:"veg",veg:1,water:0,kcal:50,fiber:4,sugar:0,sodium:40,score:18,mass:.2,note:"Beta-carotene and fiber supported eyes, gut, and immunity.",eff:{health:5,energy:3,hydration:2,heart:1,gut:7,immunity:7,hunger:-9,bloodSugar:4,sodiumRisk:1,fatLoad:-1,inflammation:-3}},
+{name:"Spinach Salad",emoji:"🥗",healthy:true,k:"veg",veg:1.5,water:0,kcal:80,fiber:4,sugar:0,sodium:120,score:24,mass:.4,note:"Leafy greens supported heart and micronutrients.",eff:{health:7,energy:4,hydration:3,heart:4,gut:7,immunity:8,hunger:-10,bloodSugar:3,sodiumRisk:2,fatLoad:-2,inflammation:-4}},
+{name:"Sweet Potato",emoji:"🍠",healthy:true,k:"veg",veg:1,water:0,kcal:112,fiber:4,sugar:0,sodium:72,score:19,mass:1.1,note:"Complex carbs gave steady energy with fiber.",eff:{health:4,energy:9,hydration:1,heart:1,gut:6,immunity:5,hunger:-14,bloodSugar:8,sodiumRisk:1,fatLoad:0,inflammation:-2}},
+{name:"Water",emoji:"💧",healthy:true,k:"water",veg:0,water:1,kcal:0,fiber:0,sugar:0,sodium:0,score:15,mass:0,note:"Hydration supported blood flow and lowered sodium pressure.",eff:{health:4,energy:3,hydration:26,heart:2,gut:1,immunity:1,hunger:0,bloodSugar:-2,sodiumRisk:-16,fatLoad:0,inflammation:-2}},
+{name:"Beans",emoji:"🫘",healthy:true,k:"protein",veg:.5,water:0,kcal:227,fiber:15,sugar:0,sodium:5,score:22,mass:2.2,note:"Plant protein and fiber supported gut health and body mass.",eff:{health:7,energy:10,hydration:0,heart:3,gut:12,immunity:5,hunger:-20,bloodSugar:8,sodiumRisk:0,fatLoad:-3,inflammation:-4}},
+{name:"Oats",emoji:"🥣",healthy:true,k:"grain",veg:0,water:0,kcal:290,fiber:8,sugar:0,sodium:90,score:18,mass:1.8,note:"Whole grains gave steady energy and protected body mass.",eff:{health:5,energy:12,hydration:0,heart:4,gut:8,immunity:3,hunger:-18,bloodSugar:10,sodiumRisk:1,fatLoad:-4,inflammation:-2}},
+{name:"Fish",emoji:"🐟",healthy:true,k:"protein",veg:0,water:0,kcal:233,fiber:0,sugar:0,sodium:60,score:18,mass:2,note:"Protein and healthy fats supported muscles and heart.",eff:{health:6,energy:10,hydration:0,heart:8,gut:1,immunity:4,hunger:-18,bloodSugar:1,sodiumRisk:1,fatLoad:-3,inflammation:-3}},
+{name:"Soda",emoji:"🥤",healthy:false,k:"junk",veg:0,water:0,kcal:150,fiber:0,sugar:39,sodium:35,score:-26,mass:-2.5,note:"Added sugar spiked blood sugar and weakened body mass.",eff:{health:-7,energy:8,hydration:-6,heart:-1,gut:-3,immunity:-2,hunger:-4,bloodSugar:35,sodiumRisk:2,fatLoad:0,inflammation:10}},
+{name:"Donut",emoji:"🍩",healthy:false,k:"junk",veg:0,water:0,kcal:260,fiber:1,sugar:15,sodium:270,score:-23,mass:-3.2,note:"Sugar and saturated fat increased body stress and thinning.",eff:{health:-9,energy:7,hydration:-2,heart:-2,gut:-4,immunity:-3,hunger:-7,bloodSugar:28,sodiumRisk:8,fatLoad:12,inflammation:12}},
+{name:"Chips",emoji:"🍟",healthy:false,k:"junk",veg:0,water:0,kcal:160,fiber:1,sugar:0,sodium:170,score:-20,mass:-3,note:"Salt and fried fat raised sodium pressure.",eff:{health:-8,energy:4,hydration:-4,heart:-3,gut:-3,immunity:-2,hunger:-6,bloodSugar:5,sodiumRisk:24,fatLoad:12,inflammation:8}},
+{name:"Instant Noodles",emoji:"🍜",healthy:false,k:"junk",veg:0,water:0,kcal:380,fiber:2,sugar:2,sodium:1600,score:-34,mass:-5.5,note:"Very high sodium increased blood pressure stress.",eff:{health:-14,energy:10,hydration:-7,heart:-7,gut:-6,immunity:-3,hunger:-16,bloodSugar:14,sodiumRisk:45,fatLoad:10,inflammation:12}},
+{name:"Burger",emoji:"🍔",healthy:false,k:"junk",veg:0,water:0,kcal:520,fiber:2,sugar:6,sodium:980,score:-32,mass:-5,note:"High sodium and saturated fat stressed the heart.",eff:{health:-13,energy:12,hydration:-4,heart:-6,gut:-5,immunity:-4,hunger:-18,bloodSugar:15,sodiumRisk:30,fatLoad:24,inflammation:15}},
+{name:"Fried Chicken",emoji:"🍗",healthy:false,k:"junk",veg:0,water:0,kcal:720,fiber:4,sugar:4,sodium:1400,score:-36,mass:-6,note:"Fried food and sodium placed heavy stress on the heart.",eff:{health:-15,energy:14,hydration:-6,heart:-8,gut:-6,immunity:-5,hunger:-20,bloodSugar:12,sodiumRisk:40,fatLoad:28,inflammation:18}}
+];
+
+const healthyFoods=FOODS.filter(f=>f.healthy);
+const vegFoods=FOODS.filter(f=>f.k==="veg");
+const junkFoods=FOODS.filter(f=>!f.healthy);
+
+const $=id=>document.getElementById(id);
+let profile=null,selectedLevel=1,state=null,animationFrame=0,lastTime=0,spawnClock=0,renderClock=0,entityId=0,holdDir=0;
+const keys={left:false,right:false};
+
+const music={ctx:null,timer:null,on:false,index:0,melody:["C5","E5","G5","E5","A5","G5","E5",null,"D5","F5","A5","F5","G5","E5","C5",null]};
+const NOTES={C4:261.63,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880};
+
+function clamp(v,min=0,max=100){return Math.max(min,Math.min(max,v))}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function approach(c,t,a){return c<t?Math.min(t,c+a):Math.max(t,c-a)}
+function money(n){return Math.round(n)}
+function safeGet(k,f){try{const r=localStorage.getItem(k);return r?JSON.parse(r):f}catch{return f}}
+function safeSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
+function serving(v){return Number.isInteger(v)?v:v.toFixed(1)}
+
+function normalize(raw={}){
+  return {
+    id:raw.id||"NM-"+Math.random().toString(36).slice(2,8).toUpperCase(),
+    name:String(raw.name||"Player").slice(0,18),
+    age:clamp(Number(raw.age||13),7,99),
+    section:String(raw.section||"").slice(0,24),
+    difficulty:["easy","normal","hard"].includes(raw.difficulty)?raw.difficulty:"normal",
+    mode:raw.mode==="mobile"?"mobile":"pc",
+    points:Math.max(0,Number(raw.points||0)),
+    coins:Math.max(0,Number(raw.coins??25)),
+    highestLevel:clamp(Math.round(Number(raw.highestLevel||1)),1,5),
+    completed:Array.isArray(raw.completed)?raw.completed:[],
+    owned:Array.from(new Set(["shirt-green","shoes-blue",...(Array.isArray(raw.owned)?raw.owned:[])])),
+    equipped:{...DEFAULT_EQUIPPED,...(raw.equipped||{})},
+    games:Number(raw.games||0),
+    bestGrade:Number(raw.bestGrade||0)
+  }
+}
+
+function saveProfile(){if(profile)safeSet(PROFILE_KEY,profile)}
+
+function initRegister(){
+  const saved=safeGet(PROFILE_KEY,null);
+  if(saved){
+    const p=normalize(saved);
+    $("loadBtn").disabled=false;
+    $("loadBtn").textContent="Load "+p.name;
+    $("regName").value=p.name;
+    $("regAge").value=p.age;
+    $("regSection").value=p.section;
+    $("regDifficulty").value=p.difficulty;
+    $("regMode").value=p.mode;
+  }else{
+    $("loadBtn").disabled=true;
+    $("loadBtn").textContent="No Saved Player Yet";
+  }
+}
+
+function register(){
+  const name=$("regName").value.trim();
+  const age=Number($("regAge").value);
+  if(!name){alert("Please enter your player name.");return}
+  if(!age||age<7||age>99){alert("Please enter a realistic age from 7 to 99.");return}
+  profile=normalize({
+    name,age,
+    section:$("regSection").value.trim(),
+    difficulty:$("regDifficulty").value,
+    mode:$("regMode").value,
+    points:0,coins:25,highestLevel:1,completed:[],owned:["shirt-green","shoes-blue"],equipped:DEFAULT_EQUIPPED
+  });
+  saveProfile();
+  enterGame();
+}
+
+function loadSaved(){
+  const saved=safeGet(PROFILE_KEY,null);
+  if(!saved){alert("No saved player found.");return}
+  profile=normalize(saved);
+  enterGame();
+}
+
+function enterGame(){
+  $("registerScreen").classList.add("hidden");
+  selectedLevel=profile.highestLevel||1;
+  resetLevel(selectedLevel,false);
+  renderAll();
+  toast("Welcome, "+profile.name+"! Reach Level 5!","good");
+  openHow();
+}
+
+function makeState(levelId){
+  return {
+    levelId,running:false,paused:false,elapsed:0,avatarX:50,entities:[],log:[],score:0,
+    health:100,bodyMass:100,energy:76,hydration:72,heart:88,gut:74,immunity:74,
+    hunger:34,bloodSugar:30,sodiumRisk:20,fatLoad:24,inflammation:12,
+    calories:0,fiber:0,addedSugar:0,sodiumMg:0,
+    vegetables:0,water:0,junk:0,healthyChoices:0,avoidedJunk:0,combo:0
+  }
+}
+
+function resetLevel(id=selectedLevel,auto=false){
+  stopLoop();removeFoods();
+  selectedLevel=id;
+  state=makeState(id);
+  spawnClock=0;renderClock=0;entityId=0;holdDir=0;keys.left=false;keys.right=false;
+  $("pauseBtn").textContent="Pause";
+  $("resultModal").classList.add("hidden");
+  updateAvatarPosition();
+  renderAll();
+  if(auto)startGame();
+}
+
+function startGame(){
+  if(!profile){showRegister();return}
+  if(state.running&&!state.paused)return;
+  state.running=true;state.paused=false;
+  $("pauseBtn").textContent="Pause";
+  lastTime=performance.now();
+  animationFrame=requestAnimationFrame(loop);
+  toast("Story started: "+getLevel().title,"good");
+}
+
+function stopLoop(){
+  if(animationFrame){cancelAnimationFrame(animationFrame);animationFrame=0}
+  if(state){state.running=false;state.paused=false}
+}
+
+function togglePause(){
+  if(!state||!state.running)return;
+  state.paused=!state.paused;
+  $("pauseBtn").textContent=state.paused?"Resume":"Pause";
+  toast(state.paused?"Paused":"Resumed","warn");
+}
+
+function loop(now){
+  if(!state||!state.running)return;
+  if(state.paused){lastTime=now;animationFrame=requestAnimationFrame(loop);return}
+  const dt=Math.min((now-lastTime)/1000,.05);
+  lastTime=now;
+  update(dt);
+  if(state.running)animationFrame=requestAnimationFrame(loop);
+}
+
+function getLevel(){return LEVELS[selectedLevel-1]||LEVELS[0]}
+
+function config(){
+  const l=LEVELS[state.levelId-1],d=DIFF[profile?.difficulty||"normal"];
+  return {duration:l.duration,speed:l.speed*d.speed,spawnEvery:l.spawnEvery*d.spawn,healthyChance:clamp(l.healthyChance+d.bonus,.38,.78),damage:d.damage}
+}
+
+function update(dt){
+  const c=config(),l=LEVELS[state.levelId-1];
+  state.elapsed=Math.min(l.duration,state.elapsed+dt);
+  moveByKeys(dt);
+  simulateBody(dt,c);
+
+  spawnClock+=dt;
+  const interval=c.spawnEvery*Math.max(.65,1-(state.elapsed/l.duration)*.2);
+  if(spawnClock>=interval){spawnClock=0;spawnFood(c)}
+
+  updateFoods(dt);
+  renderClock+=dt;
+  if(renderClock>=.12){renderDashboard();renderClock=0}
+
+  if(state.health<=0){state.health=0;renderDashboard();endLevel("health");return}
+  if(state.elapsed>=l.duration){renderDashboard();endLevel("complete")}
+}
+
+function simulateBody(dt,c){
+  state.hunger+=dt*.34*c.damage;
+  state.hydration-=dt*.16*c.damage;
+  state.energy-=dt*(.08+(state.hunger>70?.12:0))*c.damage;
+
+  state.bloodSugar=approach(state.bloodSugar,28,dt*.65);
+  state.sodiumRisk=approach(state.sodiumRisk,18,dt*(state.hydration>45?.2:.07));
+  state.fatLoad=approach(state.fatLoad,22,dt*.04);
+  state.inflammation=approach(state.inflammation,10,dt*.09);
+
+  state.gut-=dt*(state.junk>state.healthyChoices?.08:.025);
+  state.immunity-=dt*(state.inflammation>55?.08:.025);
+
+  if(state.junk>state.healthyChoices)state.bodyMass-=dt*.09*c.damage;
+  if(state.hunger>75)state.bodyMass-=dt*(state.hunger-75)*.015*c.damage;
+  if(state.inflammation>65)state.bodyMass-=dt*(state.inflammation-65)*.012*c.damage;
+
+  if(state.healthyChoices>state.junk&&state.hunger<68&&state.inflammation<55&&state.health>50)state.bodyMass+=dt*.04;
+
+  let dmg=0;
+  if(state.bloodSugar>75)dmg+=(state.bloodSugar-75)*.045;
+  if(state.sodiumRisk>75){dmg+=(state.sodiumRisk-75)*.035;state.heart-=dt*(state.sodiumRisk-75)*.035}
+  if(state.fatLoad>75){dmg+=(state.fatLoad-75)*.03;state.heart-=dt*(state.fatLoad-75)*.03}
+  if(state.bodyMass<68){dmg+=(68-state.bodyMass)*.04;state.energy-=dt*(68-state.bodyMass)*.035;state.immunity-=dt*(68-state.bodyMass)*.025}
+  if(state.inflammation>70)dmg+=(state.inflammation-70)*.025;
+  if(state.hunger>88)dmg+=(state.hunger-88)*.035;
+  if(state.hydration<22)dmg+=(22-state.hydration)*.045;
+  if(state.energy<15)dmg+=(15-state.energy)*.025;
+  if(state.heart<32)dmg+=(32-state.heart)*.045;
+  if(state.gut<26)dmg+=(26-state.gut)*.025;
+
+  if(state.hunger<72&&state.hydration>50&&state.bloodSugar<66&&state.sodiumRisk<66&&state.fatLoad<68&&state.inflammation<60&&state.bodyMass>72){
+    state.health+=dt*.07;state.heart+=dt*.035;state.gut+=dt*.035;state.immunity+=dt*.035;
+  }
+
+  state.health-=dmg*dt*c.damage;
+  clampState();
+}
+
+function clampState(){
+  ["health","energy","hydration","heart","gut","immunity","hunger","bloodSugar","sodiumRisk","fatLoad","inflammation"].forEach(k=>state[k]=clamp(state[k]));
+  state.bodyMass=clamp(state.bodyMass,45,105);
+}
+
+function spawnFood(c){
+  const l=LEVELS[state.levelId-1];
+  let chance=c.healthyChance;
+  if(state.health<35||state.bodyMass<65)chance+=.06;
+  if(state.elapsed>l.duration*.72)chance-=.03;
+
+  let data;
+  if(Math.random()<chance){
+    const needVeg=state.vegetables<l.targetVeg;
+    data=needVeg&&Math.random()<.75?pick(vegFoods):pick(healthyFoods);
+  }else data=pick(junkFoods);
+
+  const el=document.createElement("div");
+  el.className=`food ${data.healthy?"healthy":"junk"} ${data.k==="veg"?"veg":""}`;
+  el.innerHTML=`<span class="emoji">${data.emoji}</span><small>${data.name}</small>`;
+  $("arena").appendChild(el);
+
+  const isVeg=data.k==="veg";
+  const size=isVeg?62:data.healthy?78:86;
+  const x=Math.random()*Math.max(1,$("arena").clientWidth-size-18)+9;
+  const speed=c.speed+(isVeg?80:0)+Math.random()*60+state.elapsed*.35;
+
+  state.entities.push({
+    id:++entityId,el,data,x,y:-90,speed,dead:false,
+    amp:isVeg?28+Math.random()*22:Math.random()*8,
+    sway:isVeg?4+Math.random()*3:1+Math.random(),
+    phase:Math.random()*6.28
+  });
+}
+
+function updateFoods(dt){
+  const avatarRect=$("avatar").getBoundingClientRect();
+  for(const o of state.entities){
+    if(o.dead)continue;
+    o.y+=o.speed*dt;
+    const wave=Math.sin(state.elapsed*o.sway+o.phase)*o.amp;
+    const x=clamp(o.x+wave,4,$("arena").clientWidth-90);
+    o.el.style.transform=`translate(${x}px,${o.y}px)`;
+
+    if(o.y>$("arena").clientHeight+90){missFood(o);continue}
+    if(overlap(o.el.getBoundingClientRect(),avatarRect))catchFood(o);
+  }
+  state.entities=state.entities.filter(o=>!o.dead);
+}
+
+function overlap(a,b){
+  return !(a.right<b.left+10||a.left>b.right-10||a.bottom<b.top+16||a.top>b.bottom-6);
+}
+
+function catchFood(o){
+  if(o.dead)return;
+  o.dead=true;o.el.remove();eat(o.data);
+}
+
+function missFood(o){
+  if(o.dead)return;
+  o.dead=true;o.el.remove();
+  const f=o.data;
+  if(f.healthy){
+    state.combo=0;
+    if(f.veg>0){state.hunger+=3;state.score-=4}
+    if(f.water>0){state.hydration-=2;state.score-=1}
+  }else{
+    state.avoidedJunk++;
+    state.score+=5;
+    if(state.avoidedJunk%5===0)toast(`Great! Avoided ${state.avoidedJunk} junk foods.`,"good");
+  }
+  clampState();
+}
+
+function eat(f){
+  const c=config(),m=f.healthy?1:c.damage;
+  state.calories+=f.kcal;state.fiber+=f.fiber;state.addedSugar+=f.sugar;state.sodiumMg+=f.sodium;
+  state.vegetables+=f.veg;state.water+=f.water;state.bodyMass+=f.mass*m;
+  Object.entries(f.eff).forEach(([k,v])=>{state[k]+=v*m});
+
+  if(f.healthy){
+    state.healthyChoices++;state.combo++;state.score+=f.score+Math.min(state.combo,12);
+    playPop(true);
+    if(f.k==="veg")state.score+=10;
+    if(state.combo>0&&state.combo%5===0){
+      state.score+=30;state.health+=3;state.immunity+=2;state.bodyMass+=1.5;
+      toast("5 healthy choices in a row! Recovery bonus.","good");
+    }
+  }else{
+    state.junk++;state.combo=0;state.score+=f.score*m;
+    playPop(false);
+    toast("Unhealthy food made the body thinner and weaker.","bad");
+  }
+
+  state.log.unshift({emoji:f.emoji,name:f.name,healthy:f.healthy,note:f.note});
+  state.log=state.log.slice(0,7);
+  clampState();
+  toast(`Ate: ${f.emoji} ${f.name}`,f.healthy?"good":"bad");
+  renderDashboard();
+}
+
+function removeFoods(){
+  document.querySelectorAll(".food").forEach(el=>el.remove());
+  if(state)state.entities=[];
+}
+
+function moveByKeys(dt){
+  let dir=holdDir;
+  if(keys.left)dir-=1;if(keys.right)dir+=1;
+  if(dir!==0){state.avatarX+=dir*dt*50;state.avatarX=clamp(state.avatarX,8,92)}
+  updateAvatarPosition();
+}
+
+function updateAvatarPosition(){if(state)$("avatar").style.left=state.avatarX+"%"}
+
+function objectives(){
+  const l=LEVELS[state.levelId-1];
+  return [
+    ["Survive",`${Math.floor(state.elapsed)} / ${l.duration}s`,state.health>0&&state.elapsed>=l.duration],
+    ["Vegetables",`${serving(state.vegetables)} / ${l.targetVeg}`,state.vegetables>=l.targetVeg],
+    ["Water",`${state.water} / ${l.targetWater}`,state.water>=l.targetWater],
+    ["Junk Limit",`${state.junk} / ${l.maxJunk} max`,state.junk<=l.maxJunk],
+    ["Body Mass",`${Math.round(state.bodyMass)}% / ${l.minMass}%`,state.bodyMass>=l.minMass],
+    ["Score",`${Math.max(0,Math.round(state.score))} / ${l.targetScore}`,state.score>=l.targetScore],
+    ["Health",`${Math.round(state.health)}% / ${l.minHealth}%`,state.health>=l.minHealth]
+  ];
+}
+
+function renderStory(){
+  const l=getLevel();
+  $("storyPanel").innerHTML=`
+    <h2>📖 Level ${l.id}: ${l.title}</h2>
+    <p>${l.story}</p>
+    <div class="chips">
+      <span class="chip">🥦 ${l.targetVeg} vegetable servings</span>
+      <span class="chip">💧 ${l.targetWater} water</span>
+      <span class="chip">🚫 Max ${l.maxJunk} junk foods</span>
+      <span class="chip">🧍 Body Mass ≥ ${l.minMass}%</span>
+      <span class="chip">❤️ Health ≥ ${l.minHealth}%</span>
+      <span class="chip">⭐ Score ${l.targetScore}</span>
+    </div>`;
+}
+
+function renderProfile(){
+  if(!profile){
+    $("profileName").textContent="Guest";$("profileInfo").textContent="No profile loaded";
+    $("walletInfo").textContent="0 Points • 0 Coins";$("levelInfo").textContent="Highest Level: 1";
+    renderAvatarStyle();return;
+  }
+  $("profileName").textContent=profile.name;
+  $("profileInfo").textContent=`${profile.section||"No section"} • Age ${profile.age} • ${profile.difficulty.toUpperCase()} • ${profile.mode.toUpperCase()} • ID ${profile.id}`;
+  $("walletInfo").textContent=`${money(profile.points)} Nutrition Points • ${money(profile.coins)} Coins`;
+  $("levelInfo").textContent=`Highest Level: ${profile.highestLevel} • Best Grade: ${Math.round(profile.bestGrade)}%`;
+  renderMode();renderAvatarStyle();
+}
+
+function renderMode(){
+  const mode=profile?.mode||"pc";
+  document.body.classList.toggle("mobile-mode",mode==="mobile");
+  document.body.classList.toggle("pc-mode",mode!=="mobile");
+  $("modeBtn").textContent=mode==="mobile"?"📱 Mobile":"💻 PC";
+}
+
+function toggleMode(){
+  if(!profile){showRegister();return}
+  profile.mode=profile.mode==="mobile"?"pc":"mobile";
+  saveProfile();renderProfile();toast(`Switched to ${profile.mode.toUpperCase()} mode.`,"good");
+}
+
+function renderAvatarStyle(){
+  const eq=profile?.equipped||DEFAULT_EQUIPPED;
+  const shirt=ITEM_MAP[eq.shirt]||ITEM_MAP["shirt-green"],shoes=ITEM_MAP[eq.shoes]||ITEM_MAP["shoes-blue"];
+  $("avatar").style.setProperty("--shirt",shirt.color||"#22c55e");
+  $("avatar").style.setProperty("--shoes",shoes.color||"#2563eb");
+  $("accHat").textContent=ITEM_MAP[eq.hat]?.icon||"";
+  $("accGlasses").textContent=ITEM_MAP[eq.glasses]?.icon||"";
+  $("accBackpack").textContent=ITEM_MAP[eq.backpack]?.icon||"";
+  $("accAura").textContent=ITEM_MAP[eq.aura]?.icon||"";
+}
+
+function renderLevels(){
+  if(!profile){$("levels").innerHTML="";return}
+  $("levels").innerHTML=LEVELS.map(l=>{
+    const locked=l.id>profile.highestLevel,done=profile.completed.includes(l.id),sel=l.id===selectedLevel;
+    return `<button class="levelbtn ${locked?"locked":""} ${done?"done":""} ${sel?"selected":""}" data-level="${l.id}" ${locked?"disabled":""}>
+      Level ${l.id}<br><small>${locked?"Locked":l.title}</small></button>`;
+  }).join("");
+  document.querySelectorAll("[data-level]").forEach(b=>b.onclick=()=>selectLevel(Number(b.dataset.level)));
+}
+
+function selectLevel(id){
+  if(!profile){showRegister();return}
+  if(id>profile.highestLevel){toast("This level is locked.","warn");return}
+  if(state?.running&&!confirm("Changing levels will stop your run. Continue?"))return;
+  selectedLevel=id;resetLevel(id,false);
+}
+
+function renderGoals(){
+  if(!state){$("goals").innerHTML="";return}
+  $("goals").innerHTML=objectives().map(([a,b,c])=>`<div class="goal ${c?"good":"bad"}"><small>${a}</small><strong>${b}</strong></div>`).join("");
+}
+
+function renderDashboard(){
+  if(!state)return;
+  renderGoals();
+  $("bodyMeters").innerHTML=[
+    meter("Overall Health",state.health,"If this reaches 0, the body systems fail."),
+    meter("Body Mass",state.bodyMass,"Unhealthy foods and poor nutrition make the human thinner."),
+    meter("Energy",state.energy,"Low energy means the body becomes tired and weak."),
+    meter("Hydration",state.hydration,"Water supports blood flow and temperature control."),
+    meter("Heart Strength",state.heart,"High sodium and unhealthy fats reduce this."),
+    meter("Gut Health",state.gut,"Fiber improves digestion and gut bacteria."),
+    meter("Immunity",state.immunity,"Balanced meals support this.")
+  ].join("");
+
+  $("riskMeters").innerHTML=[
+    meter("Blood Sugar Stress",state.bloodSugar,"Lower is better. Soda and candy spike this.",true),
+    meter("Sodium Pressure",state.sodiumRisk,"Lower is better. Salty foods raise this.",true),
+    meter("Cholesterol / Fat Load",state.fatLoad,"Lower is better. Fried foods raise this.",true),
+    meter("Inflammation",state.inflammation,"Lower is better. Balanced foods help reduce this.",true),
+    meter("Hunger Stress",state.hunger,"Lower is better. Balanced meals lower hunger.",true)
+  ].join("");
+
+  $("nutritionFacts").innerHTML=[
+    fact("Level",`${state.levelId} / 5`),
+    fact("Live Grade",`${grade()}%`),
+    fact("Body Mass",`${Math.round(state.bodyMass)}%`),
+    fact("Calories",`${Math.round(state.calories)} kcal`),
+    fact("Fiber",`${Math.round(state.fiber)} g`),
+    fact("Added Sugar",`${Math.round(state.addedSugar)} g`),
+    fact("Sodium",`${Math.round(state.sodiumMg)} mg`),
+    fact("Healthy Combo",`${state.combo}x`)
+  ].join("");
+
+  renderCoach();renderLog();updateAvatarHealth();
+}
+
+function meter(label,val,cap,reverse=false){
+  const cls=reverse?(val<45?"good":val<70?"warn":"bad"):(val>=68?"good":val>=35?"warn":"bad");
+  return `<div class="meter"><div class="meter-top"><span>${label}</span><strong>${Math.round(val)}%</strong></div>
+  <div class="bar"><span class="fill ${cls}" style="width:${clamp(val)}%"></span></div><small>${cap}</small></div>`;
+}
+
+function fact(a,b){return `<div class="fact"><small>${a}</small><strong>${b}</strong></div>`}
+
+function renderCoach(){
+  const l=getLevel(),tips=[];
+  if(!state.running&&state.elapsed===0){tips.push(`Story objective: ${l.story}`);tips.push("Press Start and move the human to catch healthy foods.")}
+  if(state.bodyMass<l.minMass)tips.push("Body mass is too low. The human is becoming thin. Catch beans, fish, oats, yogurt, and sweet potato.");
+  if(state.health<35)tips.push("Critical condition: choose water, vegetables, beans, oats, yogurt, or fish quickly.");
+  if(state.vegetables<l.targetVeg)tips.push("Vegetables are still low. They are harder to catch because they are smaller and move side-to-side.");
+  if(state.water<l.targetWater)tips.push("Hydration is low. Catch water to support circulation and reduce sodium pressure.");
+  if(state.bloodSugar>70)tips.push("Blood sugar stress is high. Avoid soda, candy, and donuts.");
+  if(state.sodiumRisk>70)tips.push("Sodium pressure is high. Avoid instant noodles, chips, burgers, and fried meals.");
+  if(state.junk>l.maxJunk)tips.push("Too many junk foods were eaten. This level may fail.");
+  if(!tips.length){tips.push("Great balance! Keep catching vegetables, water, protein, and fiber-rich foods.");tips.push("Repeated unhealthy choices increase risk and body thinning.")}
+  $("coachTips").innerHTML=tips.slice(0,6).map(t=>`<li>${t}</li>`).join("");
+}
+
+function renderLog(){
+  if(!state.log.length){$("foodLog").innerHTML=`<div class="log-item"><strong>No foods eaten yet</strong><small>Start the simulator and catch foods.</small></div>`;return}
+  $("foodLog").innerHTML=state.log.map(i=>`<div class="log-item ${i.healthy?"":"bad"}"><strong>${i.emoji} ${i.name}</strong><small>${i.note}</small></div>`).join("");
+}
+
+function updateAvatarHealth(){
+  $("avatar").classList.remove("healthy","stressed","critical","dead","thin");
+  const thinScale=clamp(.48+(state.bodyMass/100)*.52,.62,1.05);
+  $("avatar").style.setProperty("--thinScale",thinScale.toFixed(2));
+  if(state.bodyMass<75)$("avatar").classList.add("thin");
+  if(state.health<=0)$("avatar").classList.add("dead");
+  else if(state.health<35||state.bodyMass<60)$("avatar").classList.add("critical");
+  else if(state.health<68||state.bodyMass<75)$("avatar").classList.add("stressed");
+  else $("avatar").classList.add("healthy");
+  $("heartIcon").style.animationDuration=clamp(1.42-state.heart/130,.48,1.55)+"s";
+}
+
+function grade(){
+  const l=LEVELS[state.levelId-1];
+  const veg=Math.min(100,state.vegetables/l.targetVeg*100),water=Math.min(100,state.water/l.targetWater*100);
+  const health=Math.min(100,state.health/l.minHealth*100),mass=Math.min(100,state.bodyMass/l.minMass*100);
+  const junk=state.junk<=l.maxJunk?100:Math.max(0,100-(state.junk-l.maxJunk)*22);
+  const score=Math.min(100,Math.max(0,state.score)/l.targetScore*100);
+  const risk=((100-state.bloodSugar)+(100-state.sodiumRisk)+(100-state.fatLoad)+(100-state.inflammation))/4;
+  return Math.round(clamp(health*.15+mass*.15+state.heart*.09+state.gut*.09+state.immunity*.07+veg*.16+water*.09+junk*.07+score*.06+risk*.07));
+}
+
+function rating(g,passed,levelId){
+  if(passed&&levelId===5&&g>=80)return{emoji:"🏆",title:"Nutrition Month Champion",msg:"Amazing! You reached Level 5 and completed the full Nutrition Month story."};
+  if(g>=90)return{emoji:"🏆",title:"Excellent Body Balance",msg:"Outstanding choices! Your body systems stayed strong."};
+  if(g>=80)return{emoji:"🥇",title:"Very Healthy Result",msg:"Great job! Your body stayed strong with balanced choices."};
+  if(g>=65)return{emoji:"🥈",title:"Good, But Improve Balance",msg:"You survived, but some body systems needed better support."};
+  if(g>=45)return{emoji:"⚠️",title:"Needs Healthier Choices",msg:"The body was under stress. More vegetables, water, and protein were needed."};
+  return{emoji:"🚑",title:"High Risk Result",msg:"Too many stressors damaged the body systems and body mass."};
+}
+
+function endLevel(reason){
+  state.running=false;state.paused=false;
+  if(animationFrame){cancelAnimationFrame(animationFrame);animationFrame=0}
+  removeFoods();
+  const l=LEVELS[state.levelId-1],objs=objectives(),passed=reason==="complete"&&objs.every(o=>o[2]);
+  const g=grade(),r=rating(g,passed,l.id),raw=Math.max(0,Math.round(state.score));
+  let ep=0,ec=0;
+  if(passed){ep=raw+l.rewardPoints;ec=l.rewardCoins}
+  else if(reason==="complete"){ep=Math.floor(raw*.45);ec=Math.floor(ep/90)}
+  else{ep=Math.floor(raw*.2);ec=Math.floor(ep/120)}
+
+  profile.points+=ep;profile.coins+=ec;profile.games++;profile.bestGrade=Math.max(profile.bestGrade||0,g);
+  if(passed){
+    if(!profile.completed.includes(l.id))profile.completed.push(l.id);
+    profile.highestLevel=l.id<5?Math.max(profile.highestLevel,l.id+1):5;
+  }
+  saveProfile();
+
+  addBoard({name:profile.name,section:profile.section||"No section",level:l.id,grade:g,score:raw,passed,mode:profile.mode,date:new Date().toLocaleDateString()});
+  renderProfile();renderLevels();showResult(reason,passed,ep,ec,g,r,objs);
+}
+
+function showResult(reason,passed,ep,ec,g,r,objs){
+  const l=LEVELS[state.levelId-1];
+  const title=reason==="health"?"Body System Failure":passed?`Level ${l.id} Complete`:`Level ${l.id} Failed`;
+  const msg=reason==="health"?"The body shut down because health reached 0. Poor nutrition lowered body mass and increased sugar, sodium, fat load, and inflammation.":passed?l.success:l.fail;
+  const rows=objs.map(o=>`<div class="obj-row ${o[2]?"good":""}"><span>${o[2]?"✅":"❌"} ${o[0]}</span><span>${o[1]}</span></div>`).join("");
+  const cert=passed&&l.id===5?`<div class="note">🏆 Certificate: <strong>${esc(profile.name)}</strong> completed all 5 levels and became a <strong>Nutrition Month Champion</strong>. Created by Jared Pacatan.</div>`:"";
+  $("resultContent").innerHTML=`
+    <div class="result-head"><div class="result-emoji">${r.emoji}</div><div><h1>${title}</h1><p><strong>${esc(profile.name)}</strong>, your final grade is <strong>${g}%</strong>.</p><p>${msg}</p></div></div>
+    <h2>${r.title}</h2><p>${r.msg}</p>${cert}
+    <div class="summary">
+      ${summary("Earned Points",ep)}${summary("Earned Coins",ec)}${summary("Health",Math.round(state.health)+"%")}
+      ${summary("Body Mass",Math.round(state.bodyMass)+"%")}${summary("Heart",Math.round(state.heart)+"%")}
+      ${summary("Vegetables",serving(state.vegetables))}${summary("Water",state.water)}${summary("Junk Foods",state.junk)}
+    </div>
+    <h2>Story Objectives</h2><div class="obj-list">${rows}</div>
+    <div class="note">Educational note: This simulator simplifies nutrition science. Real health depends on total diet, sleep, genetics, activity, medical conditions, and healthcare guidance.</div>
+    <div class="btnrow">
+      <button id="retryBtn" class="btn primary">Retry Level</button>
+      ${passed&&l.id<5?`<button id="nextBtn" class="btn secondary">Go to Level ${l.id+1}</button>`:""}
+      <button id="resultShopBtn" class="btn gold">Visit Merchant Shop</button>
+      <button id="resultBoardBtn" class="btn secondary">View Leaderboard</button>
+      <button id="resultCloseBtn" class="btn danger">Close</button>
+    </div>`;
+  $("resultModal").classList.remove("hidden");
+  $("retryBtn").onclick=()=>{$("resultModal").classList.add("hidden");resetLevel(l.id,true)};
+  const next=$("nextBtn");if(next)next.onclick=()=>{$("resultModal").classList.add("hidden");selectedLevel=l.id+1;resetLevel(selectedLevel,false)};
+  $("resultShopBtn").onclick=()=>{$("resultModal").classList.add("hidden");openShop()};
+  $("resultBoardBtn").onclick=()=>{$("resultModal").classList.add("hidden");openBoard()};
+  $("resultCloseBtn").onclick=()=>{$("resultModal").classList.add("hidden");resetLevel(selectedLevel,false)};
+}
+
+function summary(a,b){return`<div class="summary-card"><small>${a}</small><strong>${b}</strong></div>`}
+
+function renderAll(){renderStory();renderProfile();renderLevels();renderGoals();renderDashboard()}
+
+function toast(text,type="good"){
+  const el=document.createElement("div");
+  el.className=`toast ${type}`;
+  el.textContent=text;
+  $("toastStack").appendChild(el);
+  while($("toastStack").children.length>4)$("toastStack").firstElementChild.remove();
+  setTimeout(()=>el.remove(),2150);
+}
+
+function openHow(){$("howModal").classList.remove("hidden")}
+function closeHow(){$("howModal").classList.add("hidden")}
+
+function openShop(){
+  if(!profile){showRegister();return}
+  if(state?.running){state.paused=true;$("pauseBtn").textContent="Resume"}
+  renderShop();
+  $("shopModal").classList.remove("hidden");
+}
+function closeShop(){$("shopModal").classList.add("hidden")}
+
+function renderShop(){
+  $("shopWallet").innerHTML=`<div class="wallet-card"><small>Nutrition Points</small><strong>${money(profile.points)}</strong></div><div class="wallet-card"><small>Coins</small><strong>${money(profile.coins)}</strong></div>`;
+  $("exchangeBtn").disabled=profile.points<100;
+  $("shopGrid").innerHTML=SHOP_ITEMS.map(i=>{
+    const owned=profile.owned.includes(i.id),equipped=profile.equipped[i.type]===i.id,can=profile.coins>=i.cost;
+    const txt=equipped?"Equipped":owned?"Equip":"Buy";
+    return `<div class="shop-item"><div class="shop-icon">${i.icon}</div><h3>${i.name}</h3><p>${i.desc}</p><div class="shop-bottom"><span class="price">${i.cost} coins</span><button class="${equipped?"equipped":""}" data-item="${i.id}" ${!owned&&!can?"disabled":""}>${txt}</button></div></div>`;
+  }).join("");
+}
+
+function exchange(){
+  if(profile.points<100)return;
+  profile.points-=100;profile.coins+=25;saveProfile();renderProfile();renderShop();toast("Exchanged 100 points for 25 coins.","good");
+}
+
+function buyEquip(id){
+  const i=ITEM_MAP[id];if(!i)return;
+  if(!profile.owned.includes(id)){
+    if(profile.coins<i.cost){toast("Not enough coins.","warn");return}
+    profile.coins-=i.cost;profile.owned.push(id);toast("Bought "+i.name+"!","good");
+  }else toast("Equipped "+i.name+"!","good");
+  profile.equipped[i.type]=id;saveProfile();renderProfile();renderShop();
+}
+
+function clearAcc(type){
+  if(["hat","glasses","aura","backpack"].includes(type)){
+    profile.equipped[type]="none";saveProfile();renderProfile();renderShop();toast("Removed "+type+".","warn");
+  }
+}
+
+function board(){return safeGet(LEADER_KEY,[])}
+function saveBoard(b){safeSet(LEADER_KEY,b)}
+function addBoard(e){const b=board();b.push(e);b.sort((a,b)=>b.level-a.level||b.grade-a.grade||b.score-a.score);saveBoard(b.slice(0,20))}
+function openBoard(){renderBoard();$("leaderModal").classList.remove("hidden")}
+function closeBoard(){$("leaderModal").classList.add("hidden")}
+function renderBoard(){
+  const b=board();
+  if(!b.length){$("leaderContent").innerHTML=`<div class="note">No leaderboard entries yet. Finish a level to add a score.</div>`;return}
+  $("leaderContent").innerHTML=`<table><thead><tr><th>Rank</th><th>Player</th><th>Section</th><th>Level</th><th>Grade</th><th>Score</th><th>Mode</th><th>Status</th><th>Date</th></tr></thead><tbody>${b.slice(0,10).map((r,i)=>`<tr><td><strong>#${i+1}</strong></td><td>${esc(r.name)}</td><td>${esc(r.section)}</td><td>${r.level}</td><td><strong>${r.grade}%</strong></td><td>${r.score}</td><td>${r.mode==="mobile"?"📱 Mobile":"💻 PC"}</td><td>${r.passed?"✅ Passed":"❌ Failed"}</td><td>${esc(r.date)}</td></tr>`).join("")}</tbody></table>`;
+}
+
+function pointerMove(e){
+  if(!state||!state.running||state.paused)return;
+  const rect=$("arena").getBoundingClientRect();
+  state.avatarX=clamp((e.clientX-rect.left)/rect.width*100,8,92);
+  updateAvatarPosition();
+}
+
+function bindHold(btn,dir){
+  btn.addEventListener("pointerdown",e=>{holdDir=dir;btn.setPointerCapture?.(e.pointerId);e.preventDefault()});
+  btn.addEventListener("pointerup",()=>holdDir=0);
+  btn.addEventListener("pointercancel",()=>holdDir=0);
+  btn.addEventListener("pointerleave",()=>holdDir=0);
+}
+
+function ensureAudio(){
+  if(!music.ctx)music.ctx=new (window.AudioContext||window.webkitAudioContext)();
+  if(music.ctx.state==="suspended")music.ctx.resume();
+}
+
+function tone(freq,dur=.18,type="triangle",gainVal=.035){
+  if(!music.ctx)return;
+  const ctx=music.ctx,o=ctx.createOscillator(),g=ctx.createGain();
+  o.type=type;o.frequency.value=freq;
+  g.gain.setValueAtTime(.0001,ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(gainVal,ctx.currentTime+.02);
+  g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+dur);
+  o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+dur+.02);
+}
+
+function musicStep(){
+  const n=music.melody[music.index%music.melody.length];music.index++;
+  if(n&&NOTES[n])tone(NOTES[n],.22,"triangle",.028);
+  if(music.index%4===0)tone(NOTES.C4,.12,"sine",.018);
+}
+
+function toggleMusic(){
+  if(!music.on){
+    ensureAudio();music.on=true;music.index=0;$("musicBtn").textContent="🎵 On";musicStep();music.timer=setInterval(musicStep,280);
+  }else{
+    music.on=false;$("musicBtn").textContent="🎵 Off";clearInterval(music.timer);music.timer=null;
+  }
+}
+
+function playPop(good){
+  if(!music.ctx)return;
+  if(good)tone(880,.08,"triangle",.035);
+  else tone(150,.12,"sawtooth",.025);
+}
+
+function showRegister(){
+  stopLoop();removeFoods();initRegister();$("registerScreen").classList.remove("hidden");
+}
+
+$("registerBtn").onclick=register;
+$("loadBtn").onclick=loadSaved;
+$("startHelpBtn").onclick=openHow;
+$("helpBtn").onclick=openHow;
+$("closeHowBtn").onclick=closeHow;
+$("changeBtn").onclick=showRegister;
+
+$("resetBtn").onclick=()=>{
+  if(!confirm("Reset saved player, points, coins, levels, and accessories?"))return;
+  localStorage.removeItem(PROFILE_KEY);
+  profile=null;selectedLevel=1;state=makeState(1);initRegister();renderAll();$("registerScreen").classList.remove("hidden");
+};
+
+$("startBtn").onclick=()=>{if(!profile){showRegister();return}resetLevel(selectedLevel,false);startGame()};
+$("pauseBtn").onclick=togglePause;
+$("restartBtn").onclick=()=>{if(!profile){showRegister();return}resetLevel(selectedLevel,true)};
+
+$("shopBtn").onclick=openShop;
+$("closeShopBtn").onclick=closeShop;
+$("exchangeBtn").onclick=exchange;
+$("shopGrid").onclick=e=>{const b=e.target.closest("[data-item]");if(b&&!b.disabled)buyEquip(b.dataset.item)};
+$("clearRow").onclick=e=>{const b=e.target.closest("[data-clear]");if(b)clearAcc(b.dataset.clear)};
+
+$("leaderBtn").onclick=openBoard;
+$("closeLeaderBtn").onclick=closeBoard;
+$("clearLeaderBtn").onclick=()=>{if(confirm("Clear the local leaderboard?")){saveBoard([]);renderBoard()}};
+
+$("musicBtn").onclick=toggleMusic;
+$("modeBtn").onclick=toggleMode;
+
+$("arena").addEventListener("pointerdown",pointerMove);
+$("arena").addEventListener("pointermove",pointerMove);
+
+window.addEventListener("keydown",e=>{
+  const tag=document.activeElement?.tagName;
+  if(["INPUT","SELECT","TEXTAREA"].includes(tag))return;
+  if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a"){keys.left=true;e.preventDefault()}
+  if(e.key==="ArrowRight"||e.key.toLowerCase()==="d"){keys.right=true;e.preventDefault()}
+});
+window.addEventListener("keyup",e=>{
+  if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")keys.left=false;
+  if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")keys.right=false;
+});
+
+bindHold($("leftBtn"),-1);
+bindHold($("rightBtn"),1);
+
+state=makeState(1);
+initRegister();
+renderAll();
+renderMode();
+</script>
+</body>
+</html>
+```
